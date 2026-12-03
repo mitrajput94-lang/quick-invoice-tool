@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Invoice & Quotation Maker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 720px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #0f766e;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 160px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #334155;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px;
+      text-align: left;
+    }
+    .total-box {
+      text-align: right;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 16px;
+      color: #0f766e;
+    }
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media print {
+      .no-print { display: none; }
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ઇન્સ્ટન્ટ ઇનવોઇસ / ક્વોટેશન જનરેટર</h1>
+    <div class="row no-print">
+      <input type="text" id="businessName" placeholder="તમારો બિઝનેસ / દુકાનનું નામ" />
+      <input type="text" id="clientName" placeholder="ગ્રાહકનું નામ" />
+    </div>
+
+    <div class="row no-print">
+      <input type="text" id="itemName" placeholder="વસ્તુ / સર્વિસનું નામ" />
+      <input type="number" id="itemQty" placeholder="નંગ (Qty)" value="1" min="1" />
+      <input type="number" id="itemPrice" placeholder="ભાવ (₹)" min="0" />
+      <button onclick="addItem()">ઉમેરો</button>
+    </div>
+
+    <h2 id="displayBusiness" style="font-size:18px; margin-bottom:4px;"></h2>
+    <p id="displayClient" style="margin-top:0; color:#475569;"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>વસ્તુ / સર્વિસ</th>
+          <th>નંગ</th>
+          <th>ભાવ</th>
+          <th>કુલ</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+
+    <div class="total-box">કુલ રકમ: ₹<span id="grandTotal">0</span></div>
+
+    <div class="actions no-print">
+      <button class="secondary" onclick="window.print()">PDF / પ્રિન્ટ કાઢો</button>
+      <button class="secondary" onclick="clearAll()">નવું બિલ</button>
+    </div>
+  </div>
+
+  <script>
+    let items = [];
+
+    function addItem() {
+      const biz = document.getElementById('businessName').value.trim();
+      const client = document.getElementById('clientName').value.trim();
+      const name = document.getElementById('itemName').value.trim();
+      const qty = parseFloat(document.getElementById('itemQty').value) || 0;
+      const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+
+      if (!name || qty <= 0 || price < 0) {
+        alert('કૃપા કરીને વસ્તુનું નામ, નંગ અને ભાવ સાચા લખો.');
+        return;
+      }
+
+      if (biz) document.getElementById('displayBusiness').textContent = biz;
+      if (client) document.getElementById('displayClient').textContent = 'ગ્રાહક: ' + client;
+
+      items.push({ name, qty, price, total: qty * price });
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('itemsBody');
+      tbody.innerHTML = '';
+      let sum = 0;
+
+      items.forEach(item => {
+        sum += item.total;
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.qty}</td>
+            <td>₹${item.price}</td>
+            <td>₹${item.total}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('grandTotal').textContent = sum;
+    }
+
+    function clearAll() {
+      items = [];
+      document.getElementById('displayBusiness').textContent = '';
+      document.getElementById('displayClient').textContent = '';
+      renderTable();
+    }
+  </script>
+</body>
+</html>
